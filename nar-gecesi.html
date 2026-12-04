@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nar Gecesi 2027</title>
+<meta name="description" content="Yeni yıla bir nar kırarak gir: canlı geri sayım, havai fişekler ve dilek fenerleriyle hayalî bir yılbaşı gecesi sayfası.">
+<meta name="theme-color" content="#0a0c1d">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0a0c1d;--ink2:#121633;--ink3:#1b2048;--gold:#e9c98b;--gold2:#b8945a;--nar:#c4223b;--seed:#f06a7b;--snow:#f6f1e7;--mist:#a9aecb;--line:rgba(233,201,139,.22);color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--snow);font-family:Manrope,system-ui,sans-serif;font-size:16px;line-height:1.6;overflow-x:hidden}
+a{color:inherit}
+.serif{font-family:"Bodoni Moda",Didot,"Times New Roman",serif}
+/* HERO */
+.hero{position:relative;min-height:min(100svh,920px);display:grid;place-items:center;overflow:hidden;isolation:isolate;padding:96px 16px 64px}
+#sky{position:absolute;inset:0;width:100%;height:100%;z-index:-1;cursor:crosshair}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 80% 60% at 50% 110%,rgba(196,34,59,.28),transparent 70%),linear-gradient(to bottom,transparent 60%,var(--ink))}
+nav{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(18px + env(safe-area-inset-top,0px)) clamp(16px,4vw,48px) 18px;z-index:3}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Bodoni Moda",serif;font-size:20px;letter-spacing:.04em;text-decoration:none}
+.brand svg{width:26px;height:26px}
+nav .links{display:flex;gap:clamp(12px,3vw,34px);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+nav .links a{text-decoration:none;color:var(--mist);transition:color .2s}nav .links a:hover{color:var(--gold)}
+.hero-inner{text-align:center;max-width:980px;pointer-events:none}
+.eyebrow{font-size:12px;letter-spacing:.38em;text-transform:uppercase;color:var(--gold)}
+.year{font-family:"Bodoni Moda",serif;font-weight:400;font-size:clamp(108px,24vw,300px);line-height:.82;margin:18px 0 6px;letter-spacing:-.02em;background:linear-gradient(180deg,#fff8ea 10%,var(--gold) 55%,var(--gold2) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 80px rgba(233,201,139,.18)}
+.year i{font-style:italic;color:transparent}
+.title{font-family:"Bodoni Moda",serif;font-size:clamp(28px,4.4vw,50px);line-height:1.1;margin:0;text-wrap:balance;font-weight:400}
+.title em{color:var(--seed)}
+.sub{color:var(--mist);max-width:52ch;margin:16px auto 0;text-wrap:pretty}
+.count{display:flex;justify-content:center;gap:clamp(10px,3vw,30px);margin:34px auto 0;pointer-events:auto}
+.cell{min-width:clamp(66px,14vw,112px);padding:12px 6px 10px;border:1px solid var(--line);border-radius:16px;background:rgba(18,22,51,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.cell b{display:block;font-family:"Bodoni Moda",serif;font-weight:400;font-size:clamp(34px,6vw,58px);line-height:1;font-variant-numeric:tabular-nums;color:var(--snow)}
+.cell span{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--mist)}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px;pointer-events:auto}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:999px;font:inherit;font-weight:700;font-size:15px;letter-spacing:.02em;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:transform .2s,background .2s,box-shadow .2s}
+.btn.pri{background:var(--gold);color:var(--ink);box-shadow:0 10px 40px rgba(233,201,139,.25)}
+.btn.pri:hover{transform:translateY(-2px);box-shadow:0 14px 50px rgba(233,201,139,.4)}
+.btn.ghost{border-color:var(--line);color:var(--snow);background:rgba(10,12,29,.4)}
+.btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+.btn:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.hint{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mist);opacity:.75;pointer-events:none;white-space:nowrap}
+/* SECTIONS */
+section{padding-block:clamp(72px,10vw,130px);padding-inline:clamp(16px,5vw,64px)}
+.wrap{max-width:1180px;margin:0 auto}
+.kicker{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:14px}
+.kicker::after{content:"";height:1px;width:64px;background:var(--line)}
+h2{font-family:"Bodoni Moda",serif;font-weight:400;font-size:clamp(36px,5.5vw,72px);line-height:1.02;margin:16px 0 0;text-wrap:balance;letter-spacing:-.01em}
+h2 em{color:var(--seed)}
+.lead{color:var(--mist);max-width:58ch;margin-top:18px;font-size:17px}
+/* ritual */
+#rituel{overflow-x:clip}
+.ritual{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(32px,6vw,90px);align-items:center}
+.pom{position:relative;aspect-ratio:1;max-width:460px;width:100%;margin:0 auto}
+.pom svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 30px 60px rgba(196,34,59,.35))}
+.pom .half{transition:transform 1.2s cubic-bezier(.2,.9,.25,1)}
+.pom.open .left{transform:translate(-26px,8px) rotate(-14deg)}
+.pom.open .right{transform:translate(26px,8px) rotate(14deg)}
+.pom .inside{opacity:0;transition:opacity .4s .2s}.pom.open .inside{opacity:1}
+#seeds{position:absolute;inset:-20%;width:140%;height:140%;pointer-events:none}
+.tally{display:flex;gap:28px;margin-top:28px;flex-wrap:wrap}
+.tally div{font-size:13px;color:var(--mist);letter-spacing:.04em}
+.tally b{display:block;font-family:"Bodoni Moda",serif;font-weight:400;font-size:44px;color:var(--snow);line-height:1.1;font-variant-numeric:tabular-nums}
+/* programme */
+.prog{margin-top:56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.slot{background:var(--ink);padding:28px 26px 30px;position:relative;transition:background .3s}
+.slot:hover{background:var(--ink2)}
+.slot time{font-family:"Bodoni Moda",serif;font-size:34px;color:var(--gold);font-variant-numeric:tabular-nums}
+.slot h3{margin:10px 0 6px;font-size:18px;font-weight:700}
+.slot p{margin:0;color:var(--mist);font-size:14.5px}
+.slot.peak{background:linear-gradient(160deg,rgba(196,34,59,.25),var(--ink) 70%)}
+.slot.peak time{color:var(--seed)}
+.slot .tag{position:absolute;top:22px;right:22px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;padding:4px 9px;border-radius:999px;border:1px solid rgba(240,106,123,.5);color:var(--seed)}
+/* wish */
+.wish{background:radial-gradient(ellipse 70% 80% at 50% 0%,var(--ink3),var(--ink) 70%);text-align:center}
+.wish h2{max-width:16ch;margin-inline:auto}
+.wish .lead{margin-inline:auto}
+form.wf{display:flex;gap:10px;max-width:600px;margin:34px auto 0;padding:7px;border:1px solid var(--line);border-radius:999px;background:rgba(10,12,29,.6)}
+form.wf input{flex:1;min-width:0;background:transparent;border:0;color:var(--snow);font:inherit;font-size:16px;padding:10px 16px}
+form.wf input::placeholder{color:#6e7499}
+.wishes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:28px auto 0;max-width:820px}
+.wishes span{font-family:"Bodoni Moda",serif;font-style:italic;font-size:17px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);color:var(--gold);background:rgba(233,201,139,.05);animation:rise .9s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.9)}}
+.note{font-size:12px;color:#6e7499;margin-top:14px}
+/* tickets */
+.tickets{margin-top:56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;align-items:stretch}
+.tk{border:1px solid var(--line);border-radius:24px;padding:30px 28px;display:flex;flex-direction:column;gap:14px;background:linear-gradient(180deg,rgba(27,32,72,.55),rgba(10,12,29,.2))}
+.tk.star{border-color:var(--gold);background:linear-gradient(180deg,rgba(233,201,139,.14),rgba(10,12,29,.3));position:relative}
+.tk.star::before{content:"En sevilen";position:absolute;top:-12px;left:28px;background:var(--gold);color:var(--ink);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:4px 12px;border-radius:999px}
+.tk h3{margin:0;font-family:"Bodoni Moda",serif;font-weight:400;font-size:28px}
+.tk .price{font-family:"Bodoni Moda",serif;font-size:46px;line-height:1;font-variant-numeric:tabular-nums}
+.tk .price small{font-family:Manrope,sans-serif;font-size:14px;color:var(--mist);margin-left:6px}
+.tk ul{list-style:none;padding:0;margin:0;display:grid;gap:9px;color:var(--mist);font-size:14.5px}
+.tk li{display:flex;gap:10px}.tk li::before{content:"";flex:none;width:7px;height:7px;margin-top:8px;border-radius:50%;background:var(--seed)}
+.tk .btn{margin-top:auto;justify-content:center}
+.left-seats{font-size:12px;color:var(--seed);letter-spacing:.06em}
+/* venue + faq */
+.venue{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(30px,5vw,70px);align-items:start}
+.map{aspect-ratio:4/3;max-width:100%;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--ink2)}
+.map svg{width:100%;height:100%;display:block}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:12px 22px;margin-top:28px;font-size:15px}
+.facts dt{color:var(--gold);font-size:12px;letter-spacing:.18em;text-transform:uppercase;padding-top:3px}
+.facts dd{margin:0;color:var(--snow)}
+details{border-top:1px solid var(--line);padding:20px 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;font-size:18px;font-weight:500}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:"Bodoni Moda",serif;font-size:26px;line-height:1;color:var(--gold);transition:transform .3s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--mist);margin:12px 0 0;max-width:60ch}
+footer{padding:56px clamp(16px,5vw,64px) calc(40px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:#6e7499;font-size:13px}
+footer .big{font-family:"Bodoni Moda",serif;font-size:clamp(40px,8vw,96px);color:var(--snow);line-height:1;width:100%;font-style:italic}
+footer .big span{color:var(--seed)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,140%);background:var(--snow);color:var(--ink);padding:12px 22px;border-radius:999px;font-weight:700;font-size:14px;transition:transform .5s cubic-bezier(.2,.9,.3,1.2),opacity .3s;opacity:0;z-index:10;max-width:calc(100% - 32px);text-align:center}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.reveal{transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.reveal.pre{transform:translateY(28px)}
+@media (max-width:820px){
+  nav .links{display:none}
+  .ritual,.venue{grid-template-columns:1fr}
+  .pom{max-width:330px}
+  form.wf{flex-direction:column;border-radius:22px}form.wf .btn{justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal.pre{transform:none}}
+</style>
+</head>
+<body>
+
+<header class="hero" id="top">
+  <canvas id="sky" aria-label="Havai fişek gösterisi; tıklayarak kendi fişeğini at"></canvas>
+  <nav>
+    <a class="brand" href="#top" aria-label="Nar Gecesi ana sayfa"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13 5h6l-1 3 3-2-1 4" fill="none" stroke="#e9c98b" stroke-width="1.6" stroke-linejoin="round"/><circle cx="16" cy="19" r="10.5" fill="#c4223b"/><circle cx="12.5" cy="16" r="2.4" fill="#f06a7b" opacity=".7"/></svg>Nar Gecesi</a>
+    <div class="links"><a href="#rituel">Ritüel</a><a href="#program">Program</a><a href="#dilek">Dilek</a><a href="#bilet">Bilet</a><a href="#mekan">Mekân</a></div>
+  </nav>
+  <div class="hero-inner">
+    <div class="eyebrow">31 Aralık 2026 · Galata Teras 27 · İstanbul</div>
+    <div class="year" id="yearText">2027</div>
+    <h1 class="title">Yeni yıla bir <em>nar</em> kırarak gir.</h1>
+    <p class="sub">Şehrin üstünde, açık gökyüzü altında bir gece: canlı caz, nar kırma töreni ve tam gece yarısı Haliç üzerinde havai fişek.</p>
+    <div class="count" id="count" role="timer" aria-live="off">
+      <div class="cell"><b id="cd-d">00</b><span>Gün</span></div>
+      <div class="cell"><b id="cd-h">00</b><span>Saat</span></div>
+      <div class="cell"><b id="cd-m">00</b><span>Dakika</span></div>
+      <div class="cell"><b id="cd-s">00</b><span>Saniye</span></div>
+    </div>
+    <div class="cta"><a class="btn pri" href="#bilet">Yerini ayırt</a><a class="btn ghost" href="#dilek">Bir dilek fırlat</a></div>
+  </div>
+  <div class="hint">Gökyüzüne dokun · havai fişek at</div>
+</header>
+
+<section id="rituel">
+  <div class="wrap ritual">
+    <div class="reveal pre">
+      <div class="kicker">Ritüel</div>
+      <h2>Ne kadar çok tane, o kadar <em>bereket.</em></h2>
+      <p class="lead">Anadolu'da yeni yıla kapının eşiğinde bir nar kırılarak girilir. Saçılan her tane, yeni yılda eve girecek bir bereket sayılır. Bu gece narı hep birlikte, gece yarısından tam bir dakika önce kıracağız.</p>
+      <p class="lead">Sen de şimdi dene: nara dokun, tanelerini say.</p>
+      <div class="tally"><div><b id="seedCount">0</b>saçılan tane</div><div><b id="luck">—</b>yeni yıl tahmini</div></div>
+      <div class="cta" style="justify-content:flex-start;margin-top:24px"><button class="btn ghost" id="crack" type="button">Narı kır</button></div>
+    </div>
+    <div class="pom reveal pre" id="pom">
+      <canvas id="seeds"></canvas>
+      <svg viewBox="0 0 400 400" role="img" aria-label="Kırılmaya hazır bir nar">
+        <defs>
+          <radialGradient id="skin" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#f05a6e"/><stop offset=".45" stop-color="#c4223b"/><stop offset="1" stop-color="#5e0d1d"/></radialGradient>
+          <radialGradient id="pith" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#ffe7d0"/><stop offset="1" stop-color="#f3c9a8"/></radialGradient>
+          <radialGradient id="aril" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#ffb3be"/><stop offset=".5" stop-color="#e3354f"/><stop offset="1" stop-color="#8a0f26"/></radialGradient>
+          <clipPath id="cl"><rect x="0" y="0" width="200" height="400"/></clipPath><clipPath id="cr"><rect x="200" y="0" width="200" height="400"/></clipPath>
+        </defs>
+        <g class="half left" style="transform-origin:200px 340px"><g clip-path="url(#cl)">
+          <circle cx="200" cy="225" r="140" fill="url(#skin)"/><path d="M168 92 L176 62 L190 80 L200 52 L210 80 L224 62 L232 92 Z" fill="#7a1426"/>
+          <ellipse cx="150" cy="170" rx="38" ry="22" fill="#fff" opacity=".12" transform="rotate(-30 150 170)"/>
+          <g class="inside"><path d="M200 90 Q120 225 200 362 Z" fill="url(#pith)"/><g id="arilsL"></g></g></g></g>
+        <g class="half right" style="transform-origin:200px 340px"><g clip-path="url(#cr)">
+          <circle cx="200" cy="225" r="140" fill="url(#skin)"/><path d="M168 92 L176 62 L190 80 L200 52 L210 80 L224 62 L232 92 Z" fill="#7a1426"/>
+          <g class="inside"><path d="M200 90 Q280 225 200 362 Z" fill="url(#pith)"/><g id="arilsR"></g></g></g></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="program" style="background:linear-gradient(180deg,var(--ink),var(--ink2) 50%,var(--ink))">
+  <div class="wrap">
+    <div class="reveal pre"><div class="kicker">Gecenin akışı</div><h2>Altı saat, bir <em>gece yarısı.</em></h2></div>
+    <div class="prog reveal pre">
+      <div class="slot"><time>20:00</time><h3>Kapılar & sıcak şarap</h3><p>Tarçınlı şarap, kestane közü ve terasın her köşesinde battaniye.</p></div>
+      <div class="slot"><time>21:00</time><h3>Nar & ayva sofrası</h3><p>Şef Defne Arslan'dan altı tabaklık kış menüsü. Vejetaryen seçenekli.</p></div>
+      <div class="slot"><time>22:30</time><h3>Canlı caz</h3><p>Kuzey Quartet, eski İstanbul şarkılarını caz yorumuyla çalıyor.</p></div>
+      <div class="slot"><time>23:30</time><h3>Dilek fenerleri</h3><p>Herkes bir dilek yazıyor; dilekler fenerlere bağlanıyor.</p></div>
+      <div class="slot peak"><span class="tag">Kalbi</span><time>23:59</time><h3>Nar kırma töreni</h3><p>Son dakikada eşikte yüz nar birden kırılıyor. Tanelerini saymayı unutma.</p></div>
+      <div class="slot peak"><time>00:00</time><h3>Haliç üzerinde fişek</h3><p>On iki dakikalık gösteri, terasın tam karşısından.</p></div>
+      <div class="slot"><time>00:30</time><h3>İlk dans</h3><p>DJ Lale Gece, sabaha kadar disko ve funk çalıyor.</p></div>
+      <div class="slot"><time>02:00</time><h3>Simit & salep</h3><p>Yeni yılın ilk kahvaltısı kapıda, taze taze.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="dilek" class="wish">
+  <div class="wrap reveal pre">
+    <div class="kicker" style="justify-content:center">Dilek fenerleri</div>
+    <h2>2027'den ne istiyorsun?</h2>
+    <p class="lead">Dileğini yaz, gökyüzüne bırak. Dilek yukarı süzülüp havai fişeğe dönüşecek. Bu gece biz de seninkini teraştan uçuracağız.</p>
+    <form class="wf" id="wishForm"><input id="wishIn" maxlength="60" autocomplete="off" placeholder="Örneğin: Daha çok deniz, daha az ekran" aria-label="Dileğin"><button class="btn pri" type="submit">Göğe bırak</button></form>
+    <div class="wishes" id="wishes"></div>
+    <div class="note">Dileklerin sadece bu tarayıcıda saklanır.</div>
+  </div>
+</section>
+
+<section id="bilet">
+  <div class="wrap">
+    <div class="reveal pre"><div class="kicker">Biletler</div><h2>Yer sınırlı, <em>gece tek.</em></h2><p class="lead">Terasta 240 kişilik yer var. Bütün biletlere sıcak şarap, nar kırma töreni ve gece yarısı gösterisi dahil.</p></div>
+    <div class="tickets reveal pre">
+      <div class="tk"><h3>Teras</h3><div class="price">1.850 ₺<small>/ kişi</small></div><ul><li>20:00'den itibaren giriş</li><li>Sıcak şarap & meze büfesi</li><li>Ayakta seyir alanı</li></ul><div class="left-seats">Son 38 yer</div><button class="btn ghost" data-t="Teras">Seç</button></div>
+      <div class="tk star"><h3>Sofra</h3><div class="price">3.400 ₺<small>/ kişi</small></div><ul><li>Altı tabaklık nar & ayva menüsü</li><li>Haliç'e bakan masa</li><li>Kendi narını kırma hakkı</li><li>Gece yarısı bir kadeh köpüklü</li></ul><div class="left-seats">Son 12 masa</div><button class="btn pri" data-t="Sofra">Seç</button></div>
+      <div class="tk"><h3>Kubbe</h3><div class="price">6.200 ₺<small>/ çift</small></div><ul><li>Isıtmalı cam kubbede özel masa</li><li>Şefin tadım menüsü</li><li>Fotoğrafçıdan gece yarısı portresi</li></ul><div class="left-seats">Son 3 kubbe</div><button class="btn ghost" data-t="Kubbe">Seç</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="mekan" style="background:linear-gradient(180deg,var(--ink),var(--ink2))">
+  <div class="wrap venue">
+    <div class="reveal pre">
+      <div class="kicker">Mekân</div><h2>Galata'nın üstü, Haliç'in <em>karşısı.</em></h2>
+      <dl class="facts"><dt>Adres</dt><dd>Teras 27, Şahkulu Mah., Beyoğlu</dd><dt>Ulaşım</dt><dd>Şişhane metrosundan 6 dakika yürüme</dd><dt>Kıyafet</dt><dd>Şık ama sıcak. Teras açık havada, battaniyeler bizden.</dd><dt>Yaş</dt><dd>18 yaş ve üzeri</dd></dl>
+      <div style="margin-top:34px">
+        <details><summary>Hava kötü olursa ne olur?</summary><p>Terasın yarısı ısıtmalı cam tavanla kapalı. Gösteri yağmurda da yapılır, yalnızca kar fırtınasında ertelenir.</p></details>
+        <details><summary>Biletimi iade edebilir miyim?</summary><p>20 Aralık'a kadar tam iade, sonrasında başka birine devir mümkün.</p></details>
+        <details><summary>Nar kırma töreninde ne yapıyoruz?</summary><p>23:59'da herkese bir nar veriliyor. Eşikteki taşa bırakıp kırıyoruz, en çok tane saçan masaya bir şişe köpüklü.</p></details>
+      </div>
+    </div>
+    <div class="map reveal pre"><svg viewBox="0 0 400 300" role="img" aria-label="Terasın Haliç'e göre konumunu gösteren şematik harita">
+      <rect width="400" height="300" fill="#121633"/>
+      <path d="M-10 190 C60 170 110 200 170 180 S290 150 410 170 L410 230 C300 215 230 250 160 240 S40 245 -10 250Z" fill="#1d2a5a"/>
+      <path d="M0 110 L400 80 M60 0 L90 300 M200 0 L190 175 M300 0 L330 160 M0 40 L400 30" stroke="#262c63" stroke-width="7" fill="none"/>
+      <path d="M150 230 L260 165" stroke="#e9c98b" stroke-width="2" stroke-dasharray="4 5" opacity=".6"/>
+      <circle cx="160" cy="120" r="9" fill="#c4223b"/><circle cx="160" cy="120" r="18" fill="none" stroke="#c4223b" opacity=".5"><animate attributeName="r" values="12;26;12" dur="2.6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0;.6" dur="2.6s" repeatCount="indefinite"/></circle>
+      <text x="176" y="116" fill="#f6f1e7" font-family="Manrope" font-size="12" font-weight="700">Teras 27</text>
+      <text x="176" y="131" fill="#a9aecb" font-family="Manrope" font-size="10">Galata</text>
+      <text x="90" y="222" fill="#6f7bbf" font-family="Bodoni Moda" font-style="italic" font-size="16">Haliç</text>
+      <g transform="translate(250 190)"><circle r="3" fill="#e9c98b"/><circle r="10" fill="none" stroke="#e9c98b" stroke-width="1" stroke-dasharray="2 3"/><text x="14" y="4" fill="#e9c98b" font-family="Manrope" font-size="10">gösteri noktası</text></g>
+      <circle cx="96" cy="70" r="4" fill="#a9aecb"/><text x="104" y="74" fill="#a9aecb" font-family="Manrope" font-size="10">Şişhane M2</text>
+    </svg></div>
+  </div>
+</section>
+
+<footer>
+  <div class="big">Mutlu yıllar, <span>2027.</span></div>
+  <span>Nar Gecesi · Teras 27 · bilgi@nargecesi.example</span><span>Bu sayfa hayalî bir etkinlik için tasarlanmıştır.</span>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ===== countdown
+const target=new Date(2027,0,1,0,0,0).getTime();let celebrated=false;
+function tick(){const now=Date.now();let d=Math.max(0,target-now);const D=Math.floor(d/864e5),H=Math.floor(d/36e5)%24,M=Math.floor(d/6e4)%60,S=Math.floor(d/1e3)%60;
+  $('cd-d').textContent=String(D).padStart(2,'0');$('cd-h').textContent=String(H).padStart(2,'0');$('cd-m').textContent=String(M).padStart(2,'0');$('cd-s').textContent=String(S).padStart(2,'0');
+  if(d===0&&!celebrated){celebrated=true;$('count').innerHTML='<div class="cell" style="min-width:min(520px,90vw)"><b>Mutlu Yıllar!</b><span>2027 başladı</span></div>';finale();}
+  if(d>0&&d<60000)burstRate=3;}
+tick();setInterval(tick,1000);
+// ===== fireworks canvas
+const cv=$('sky'),g=cv.getContext('2d');let W=0,H=0,DPR=1;
+function size(){DPR=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0);drawCity();}
+const stars=Array.from({length:220},()=>({x:Math.random(),y:Math.random()*.75,r:Math.random()*1.2+.2,p:Math.random()*6}));
+let cityCan=null;
+function drawCity(){cityCan=document.createElement('canvas');cityCan.width=W*DPR;cityCan.height=H*DPR;const c=cityCan.getContext('2d');c.scale(DPR,DPR);
+  const base=H*.88;c.fillStyle='#070818';let x=0;const r=mulberry(7);
+  c.beginPath();c.moveTo(0,H);while(x<W){const w=14+r()*40,h=20+r()*70;c.lineTo(x,base-h);c.lineTo(x+w,base-h);x+=w;}c.lineTo(W,H);c.closePath();c.fill();
+  // tower & domes
+  const tx=W*.62;c.beginPath();c.moveTo(tx-16,base);c.lineTo(tx-16,base-120);c.lineTo(tx,base-175);c.lineTo(tx+16,base-120);c.lineTo(tx+16,base);c.fill();
+  for(const [dx,rr] of [[.22,46],[.3,30],[.82,38]]){c.beginPath();c.arc(W*dx,base-30,rr,Math.PI,0);c.fill();c.fillRect(W*dx-rr,base-30,rr*2,40);c.fillRect(W*dx+rr+6,base-110,6,110);c.beginPath();c.moveTo(W*dx+rr+4,base-110);c.lineTo(W*dx+rr+9,base-128);c.lineTo(W*dx+rr+14,base-110);c.fill();}
+  c.fillStyle='rgba(233,201,139,.55)';for(let i=0;i<260;i++){const wx=r()*W,wy=base-r()*80;c.fillRect(wx,wy,1.6,1.6);}
+  c.fillStyle='#05060f';c.fillRect(0,base,W,H-base);}
+function mulberry(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const P=[],R=[];const PAL=[[233,201,139],[240,106,123],[255,255,255],[196,34,59],[255,214,150],[160,190,255]];
+const shotMode=location.hash==='#shot';let burstRate=.55,last=performance.now(),acc=0,inView=true;
+function rocket(x,tx,ty,col,label){R.push({x,y:H*.9,tx,ty,vx:(tx-x)/60,vy:-(H*.9-ty)/60,t:0,col:col||PAL[Math.floor(Math.random()*PAL.length)],label});}
+function burst(x,y,col,kind,label){const n=kind==='ring'?70:kind==='willow'?110:90;
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=kind==='ring'?3.2:Math.random()*3.6+.6;const c2=Math.random()<.18?[255,255,255]:col;
+    P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:0,max:kind==='willow'?150:70+Math.random()*40,col:c2,drag:kind==='willow'?.975:.96,g:kind==='willow'?.035:.05,tw:Math.random()<.3});}
+  if(label)P.push({x,y,vx:0,vy:-.2,life:0,max:170,label,col:[246,241,231],g:0,drag:1});
+  flash=Math.min(1,flash+.35);}
+let flash=0;
+function frame(now){requestAnimationFrame(frame);if(!inView)return;const dt=Math.min(shotMode?400:100,now-last);last=now;
+  g.globalCompositeOperation='source-over';const grd=g.createLinearGradient(0,0,0,H);grd.addColorStop(0,'#05061a');grd.addColorStop(.6,'#0e1236');grd.addColorStop(1,'#1d1030');g.fillStyle=grd;g.fillRect(0,0,W,H);
+  for(const s of stars){g.globalAlpha=.35+.35*Math.sin(now*.002+s.p);g.fillStyle='#fff';g.fillRect(s.x*W,s.y*H,s.r,s.r);}g.globalAlpha=1;
+  if(flash>0){g.fillStyle=`rgba(255,220,200,${flash*.12})`;g.fillRect(0,0,W,H);flash*=Math.pow(.9,dt/16.667);}
+  if(!reduce){acc+=dt/1000*burstRate;while(acc>1){acc--;rocket(W*(.15+Math.random()*.7),W*(.1+Math.random()*.8),H*(.12+Math.random()*.35));}}
+  g.globalCompositeOperation='lighter';const kf=dt/16.667;
+  for(let i=R.length-1;i>=0;i--){const r=R[i];r.t+=kf;r.x+=r.vx*kf;r.y+=r.vy*kf;r.vy+=.02*kf;const [a,b,c]=r.col;g.fillStyle=`rgba(${a},${b},${c},.9)`;g.beginPath();g.arc(r.x,r.y,1.8,0,7);g.fill();
+    P.push({x:r.x,y:r.y,vx:(Math.random()-.5)*.3,vy:.5,life:0,max:20,col:[255,200,140],drag:.95,g:.01,spark:1});
+    if(r.t>=60||r.vy>=0){burst(r.x,r.y,r.col,['peony','ring','willow'][Math.floor(Math.random()*3)],r.label);R.splice(i,1);}}
+  for(let i=P.length-1;i>=0;i--){const p=P[i];p.life+=kf;const dr=Math.pow(p.drag,kf);p.vx*=dr;p.vy=p.vy*dr+p.g*kf;p.x+=p.vx*kf;p.y+=p.vy*kf;const k=1-p.life/p.max;if(k<=0){P.splice(i,1);continue;}
+    if(p.label){g.globalCompositeOperation='source-over';g.globalAlpha=Math.min(1,k*2);g.font='italic 22px "Bodoni Moda", serif';g.textAlign='center';g.fillStyle='#f6f1e7';g.shadowColor='rgba(240,106,123,.9)';g.shadowBlur=18;g.fillText(p.label,p.x,p.y);g.shadowBlur=0;g.globalAlpha=1;g.globalCompositeOperation='lighter';continue;}
+    const [a,b,c]=p.col;const al=p.tw?(Math.random()<.5?k:k*.2):k;g.fillStyle=`rgba(${a},${b},${c},${al})`;const sz=p.spark?1.2:1.8*k+.4;g.fillRect(p.x-sz/2,p.y-sz/2,sz,sz);}
+  g.globalCompositeOperation='source-over';if(cityCan)g.drawImage(cityCan,0,0,W,H);
+  // reflection shimmer on water
+  g.globalCompositeOperation='lighter';for(const p of P){if(p.y<H*.88&&Math.random()<.06){const [a,b,c]=p.col;g.fillStyle=`rgba(${a},${b},${c},.18)`;g.fillRect(p.x,H*.88+(H*.88-p.y)*.12,2,1);}}g.globalCompositeOperation='source-over';
+  if(P.length>3500)P.splice(0,P.length-3500);}
+size();addEventListener('resize',size);requestAnimationFrame(frame);
+if(location.hash==='#shot')burstRate=4.5;
+new IntersectionObserver(es=>{inView=es[0].isIntersecting;last=performance.now();}).observe(cv);
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();rocket(W*(.3+Math.random()*.4),e.clientX-r.left,e.clientY-r.top,PAL[Math.floor(Math.random()*PAL.length)]);});
+function finale(){burstRate=6;setTimeout(()=>burstRate=.8,20000);}
+// ===== wishes
+const KEY='nar-gecesi-wishes';let wishes=[];try{wishes=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){}
+const seedWishes=['Daha çok deniz','Annemle bir yolculuk','Sakin sabahlar','Kendi bahçem'];
+function renderW(){const box=$('wishes');box.innerHTML='';[...wishes.slice(-8)].reverse().concat(wishes.length?[]:seedWishes).forEach(w=>{const s=document.createElement('span');s.textContent=w;box.appendChild(s);});}
+renderW();
+$('wishForm').addEventListener('submit',e=>{e.preventDefault();const v=$('wishIn').value.trim();if(!v)return;wishes.push(v);try{localStorage.setItem(KEY,JSON.stringify(wishes.slice(-30)));}catch(err){}
+  renderW();$('wishIn').value='';toast('Dileğin göğe yükseliyor ✦');document.getElementById('top').scrollIntoView({behavior:reduce?'auto':'smooth'});setTimeout(()=>rocket(W*.5,W*.5,H*.24,[233,201,139],v),reduce?0:700);});
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600);}
+document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>toast(b.dataset.t+' seçildi. Ödeme bu tanıtım sayfasında kapalı.')));
+// ===== pomegranate
+const svgNS='http://www.w3.org/2000/svg';const r=mulberry(11);
+for(const [id,side] of [['arilsL',-1],['arilsR',1]]){const gr=document.getElementById(id);for(let i=0;i<70;i++){const y=110+r()*240;const maxX=Math.sin((y-90)/272*Math.PI)*120;const x=200+side*(6+r()*(maxX-14));const e=document.createElementNS(svgNS,'ellipse');
+  e.setAttribute('cx',x.toFixed(1));e.setAttribute('cy',y.toFixed(1));e.setAttribute('rx',(5+r()*3).toFixed(1));e.setAttribute('ry',(7+r()*3).toFixed(1));e.setAttribute('fill','url(#aril)');e.setAttribute('transform',`rotate(${(r()*60-30).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})`);gr.appendChild(e);}}
+const sc=$('seeds'),sg=sc.getContext('2d');let seeds=[],total=0,sAnim=false;
+function sizeSeeds(){const b=sc.getBoundingClientRect();sc.width=b.width*DPR;sc.height=b.height*DPR;sg.setTransform(DPR,0,0,DPR,0,0);}
+function crack(){const pom=$('pom');sizeSeeds();if(pom.classList.contains('open')){pom.classList.remove('open');setTimeout(crack,500);return;}pom.classList.add('open');
+  const n=Math.floor(380+Math.random()*420);total=n;let shown=0;const b=sc.getBoundingClientRect();const cx=b.width/2,cy=b.height*.56;seeds=[];
+  for(let i=0;i<Math.min(n,320);i++){const a=-Math.PI/2+(Math.random()-.5)*Math.PI*1.4,s=2+Math.random()*7;seeds.push({x:cx+(Math.random()-.5)*30,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2,r:2.4+Math.random()*2.2,rot:Math.random()*6,life:0});}
+  const t0=performance.now();const iv=setInterval(()=>{shown=Math.min(total,shown+Math.ceil(total/40));$('seedCount').textContent=shown;if(shown>=total){clearInterval(iv);$('luck').textContent=total>650?'Çok bereketli':total>520?'Bereketli':'Huzurlu';}},30);
+  $('crack').textContent='Bir nar daha';if(!sAnim){sAnim=true;requestAnimationFrame(seedFrame);}}
+function seedFrame(){const b=sc.getBoundingClientRect();sg.clearRect(0,0,b.width,b.height);let alive=0;
+  for(const s of seeds){s.life++;s.vy+=.22;s.vx*=.99;s.x+=s.vx;s.y+=s.vy;const floor=b.height*.92;if(s.y>floor){s.y=floor;s.vy*=-.35;s.vx*=.7;}if(Math.abs(s.vy)>.3||s.y<floor-1)alive++;
+    const gr=sg.createRadialGradient(s.x-s.r*.3,s.y-s.r*.3,0,s.x,s.y,s.r*1.4);gr.addColorStop(0,'#ffc2ca');gr.addColorStop(.5,'#e3354f');gr.addColorStop(1,'#7a0d22');sg.fillStyle=gr;sg.beginPath();sg.ellipse(s.x,s.y,s.r*.8,s.r,s.rot,0,7);sg.fill();}
+  if(alive>0)requestAnimationFrame(seedFrame);else sAnim=false;}
+$('crack').addEventListener('click',crack);$('pom').addEventListener('click',crack);$('pom').style.cursor='pointer';
+// ===== reveal on scroll (content visible by default if JS/IO is unavailable)
+if('IntersectionObserver' in window&&!reduce){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('pre');io.unobserve(e.target);}}),{threshold:.12});document.querySelectorAll('.reveal.pre').forEach(el=>{const b=el.getBoundingClientRect();if(b.top<innerHeight)el.classList.remove('pre');else io.observe(el);});}
+else document.querySelectorAll('.reveal.pre').forEach(el=>el.classList.remove('pre'));
+})();
+</script>
+</body>
+</html>
