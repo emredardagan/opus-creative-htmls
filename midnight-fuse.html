@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Midnight Fuse</title>
+<meta name="description" content="Five minutes to midnight. Launch fireworks over a snowy town and paint glowing constellations in the sky, setting off chain reactions of colour.">
+<meta name="theme-color" content="#0b0f2a">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/kit/toybox.css">
+<style>
+  html, body { background: #0b0f2a; }
+  .tb-loading { background: #0b0f2a; color: #fff; }
+  .clock b { font-size: 30px; letter-spacing: .02em; }
+  .clock .ic { width: 26px; height: 26px; }
+  .lvl small { max-width: 160px; }
+  .prog { flex-direction: column; align-items: stretch; gap: 6px; min-width: 170px; }
+  .prog .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .prog b { font-size: 22px; }
+  .prog .bar { height: 8px; border-radius: 99px; background: #e8eaf5; overflow: hidden; }
+  .prog .bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #ffc24a, #ff4f7a, #5cc2ff); transition: width .35s; }
+  .wind { font-size: 14px; }
+  .wind svg { width: 22px; height: 22px; transition: transform .4s; }
+  .center-col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+  .tray { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 10px; pointer-events: auto; padding: 8px 12px; background: rgba(255,255,255,.14); border-radius: 26px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .tray[hidden] { display: none; }
+  .shell { appearance: none; border: 0; cursor: pointer; width: 60px; height: 60px; border-radius: 50%; background: var(--tb-card); box-shadow: var(--tb-shadow); display: grid; place-items: center; position: relative; transition: transform .18s, opacity .3s; }
+  .shell svg { width: 40px; height: 40px; }
+  .shell.sel { transform: translateY(-8px) scale(1.1); box-shadow: 0 0 0 4px #fff, 0 0 26px 6px var(--glow, #ffc24a); }
+  .shell.used { opacity: .28; cursor: default; transform: scale(.86); }
+  .shell .k { position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 600; color: #fff; white-space: nowrap; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+  .shell:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .hintline { position: fixed; left: 50%; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 104px); transform: translateX(-50%); pointer-events: none; color: #fff; font-weight: 600; font-size: 16px; text-align: center; max-width: min(520px, calc(100% - 32px)); text-shadow: 0 2px 10px rgba(0,0,0,.7); transition: opacity .5s; }
+
+  .logo { text-align: center; }
+  .logo h1 { margin: 0; font-size: clamp(54px, 12vw, 112px); line-height: .88; font-weight: 700; color: #fff; -webkit-text-stroke: 10px #1b1f4a; paint-order: stroke fill; letter-spacing: -.01em; transform: rotate(-3deg); text-shadow: 0 0 60px rgba(255,194,74,.5); }
+  .logo h1 span { color: #ffc24a; }
+  .logo p { margin: 18px auto 0; font-weight: 600; color: var(--tb-ink); background: var(--tb-card); display: inline-block; padding: 8px 16px; border-radius: 99px; box-shadow: var(--tb-shadow); max-width: 92%; }
+  .title-screen { align-content: center; gap: 28px; }
+  .title-screen .go { pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .title-screen .sub { color: #dfe4ff; font-weight: 500; font-size: 15px; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+  .tb-panel h2 { margin: 0; font-size: 38px; line-height: 1; }
+  .tb-panel .why { margin: 8px 0 16px; color: var(--tb-dim); font-weight: 500; }
+  .stars { display: flex; justify-content: center; gap: 8px; margin: 8px 0 18px; }
+  .stars svg { width: 54px; height: 54px; }
+  .stars svg.on { animation: starpop .5s cubic-bezier(.2,1.6,.4,1) both; }
+  .stars svg:nth-child(2) { animation-delay: .15s; } .stars svg:nth-child(3) { animation-delay: .3s; }
+  @keyframes starpop { from { transform: scale(0) rotate(-40deg); } }
+  .big-count { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; font-weight: 700; color: #fff; -webkit-text-stroke: 12px #1b1f4a; paint-order: stroke fill; font-size: clamp(120px, 30vw, 300px); line-height: 1; text-shadow: 0 0 80px rgba(255,194,74,.6); }
+  .big-count[hidden] { display: none; }
+  .big-count.hny { font-size: clamp(48px, 11vw, 120px); text-align: center; padding: 16px; }
+  .big-count.hny span { color: #ffc24a; display: block; font-size: 1.5em; }
+  .tb-pop.r { color: #ff7a98; } .tb-pop.m { color: #6dffc0; } .tb-pop.b { color: #8fd6ff; }
+  @media (max-width: 640px) {
+    .tb-hud { flex-wrap: nowrap; gap: 6px; }
+    .clock b { font-size: 22px; } .clock .ic { display: none; } .prog { min-width: 104px; } .prog b { font-size: 18px; } .lvl small { display: none; }
+    .tb-hud .tb-btn { width: 38px; height: 38px; } .tb-hud .tb-row { gap: 6px; } .wind { font-size: 12px; padding: 6px 10px; }
+    .shell { width: 52px; height: 52px; } .shell svg { width: 34px; height: 34px; }
+    .hintline { font-size: 14px; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 92px); }
+  }
+  @media (prefers-reduced-motion: reduce) { .stars svg.on { animation: none; } }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/",
+    "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/",
+    "postprocessing": "https://cdn.jsdelivr.net/npm/postprocessing@6.39.5/build/index.js",
+    "n8ao": "https://cdn.jsdelivr.net/npm/n8ao@2.0.1/dist/N8AO.js"
+  }
+}
+</script>
+</head>
+<body>
+<canvas class="tb-stage" id="stage" aria-label="A snowy town at night with fireworks over a frozen lake"></canvas>
+
+<div class="tb-hud" id="hud" hidden>
+  <div class="tb-row">
+    <div class="tb-pill clock"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1b1f4a"/><circle cx="12" cy="12" r="8" fill="#fff6e8"/><path d="M12 6.5V12l3.5 2" stroke="#1b1f4a" stroke-width="2" stroke-linecap="round" fill="none"/></svg><div class="lvl"><small id="lvlName">Little Dipper</small><b id="clockTxt">23:55</b></div></div>
+  </div>
+  <div class="center-col">
+    <div class="tb-pill prog"><div class="top"><small>Stars lit</small><b id="litTxt">0 / 11</b></div><div class="bar"><i id="litBar"></i></div></div>
+    <div class="tb-pill wind" id="windPill"><svg viewBox="0 0 24 24" id="windArrow"><path d="M4 12h13m-4-5 5 5-5 5" stroke="#1b1f4a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span id="windTxt">Still air</span></div>
+  </div>
+  <div class="tb-row">
+    <button class="tb-btn" id="retryBtn" aria-label="Restart this minute" title="Restart (R)"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" stroke="#2b2d42" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="tb-btn" id="soundBtn" aria-label="Sound on" title="Sound (M)"><svg viewBox="0 0 24 24" id="soundIc"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#2b2d42"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#2b2d42" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+  </div>
+</div>
+<div class="hintline" id="hint"></div>
+<div class="tray" id="tray" hidden></div>
+<div class="big-count" id="bigCount" hidden></div>
+
+<div class="tb-overlay title-screen" id="title">
+  <div class="logo"><h1>Midnight<br><span>Fuse</span></h1><p>Five minutes to midnight. Paint the sky before the year turns.</p></div>
+  <div class="go"><button class="tb-cta" id="startBtn" disabled>Loading…</button><div class="sub">Drag back to aim · release to launch · tap to burst</div></div>
+</div>
+<div class="tb-overlay" id="panel" hidden><div class="tb-panel" id="panelIn"></div></div>
+<div class="tb-loading" id="loading"><div class="bar"><i id="loadBar"></i></div></div>
+
+<script type="module">
+import { THREE, createStage, preload, loaded, cloneLoaded, kenney, popText, Sfx, damp, store } from './assets/kit/toybox.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+const V3 = THREE.Vector3, TAU = Math.PI * 2;
+const $ = id => document.getElementById(id);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const PZ = -34;                               // the sky canvas: every firework lives in this vertical plane
+const LAUNCH = new V3(0, 2.6, PZ);
+const G = -13;
+const COLORS = { g: 0xffc24a, r: 0xff4f7a, m: 0x4dffb0, b: 0x5cc2ff, w: 0xfff2dc };
+const CNAME = { g: 'gold', r: 'rose', m: 'mint', b: 'ice blue', w: 'any colour' };
+const SHELLS = {
+  peony:   { name: 'Peony',   R: 6,   n: 120, k: 3.0, g: 1.4, life: 1.9, size: 1.0 },
+  ring:    { name: 'Ring',    R: 8,   n: 84,  k: 3.4, g: .5,  life: 1.7, size: 1.0 },
+  willow:  { name: 'Willow',  R: 4.6, n: 120, k: 2.4, g: 5.2, life: 3.2, size: .9 },
+  crackle: { name: 'Crackle', R: 5.2, n: 110, k: 3.6, g: 1,   life: 1.5, size: .9 },
+};
+
+// ---------------------------------------------------------------- levels
+function heart() { const out = []; for (let i = 0; i < 12; i++) { const t = i / 12 * TAU; out.push([16 * Math.sin(t) ** 3 * .62, (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * .62 + 26, 'r']); } return out; }
+function pine() { const p = []; [[16, [-8, -4, 0, 4, 8]], [19.6, [-6, -2, 2, 6]], [23.2, [-4, 0, 4]], [26.8, [-2, 2]]].forEach(([y, xs]) => xs.forEach(x => p.push([x, y, 'm']))); p.push([0, 31, 'g'], [-4, 19.6, 'r'], [2, 23.2, 'r']); return p; }
+function flake() { const p = [[0, 23.5, 'w']]; for (let a = 0; a < 6; a++) { const ang = Math.PI / 2 + a * Math.PI / 3, c = a % 2 ? 'm' : 'b'; for (const d of [3.9, 7.7, 11.4]) p.push([Math.cos(ang) * d, 23.5 + Math.sin(ang) * d, c]); } return p; }
+function digits() { const G3 = { 2: ['111', '001', '111', '100', '111'], 0: ['111', '101', '101', '101', '111'], 7: ['111', '001', '001', '001', '001'] };
+  const p = []; [[2, -15, 'g'], [0, -5, 'r'], [2, 5, 'm'], [7, 15, 'b']].forEach(([d, cx, c]) => G3[d].forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '1') p.push([cx + (i - 1) * 2.6, 31 - j * 2.6, c]); }))); return p; }
+const LEVELS = [
+  { name: 'Little Dipper', time: '23:55', wind: 0, shells: [['peony', 'g'], ['peony', 'g'], ['peony', 'g']],
+    hint: 'Drag back like a slingshot, then let go. The shell bursts at the top of its arc, or tap to burst it early.',
+    pts: [[-16, 30, 'g'], [-13.2, 31.2, 'g'], [-10.4, 30.6, 'g'], [-3, 27, 'g'], [0, 28.4, 'g'], [3, 27, 'g'], [2.4, 24, 'g'], [-2.4, 24, 'g'], [11, 33, 'g'], [13.8, 34, 'g'], [16.6, 33.4, 'g']] },
+  { name: 'Sweetheart', time: '23:56', wind: 0, shells: [['ring', 'r'], ['peony', 'r'], ['peony', 'r']],
+    hint: 'A ring shell bursts in a perfect circle. Try one right in the middle of the heart.', pts: heart() },
+  { name: 'Town Pine', time: '23:57', wind: .9, shells: [['willow', 'm'], ['peony', 'g'], ['peony', 'r']],
+    hint: 'A lit star sets off its neighbours of the same colour. One good spark can light the whole tree.', pts: pine() },
+  { name: 'Snowflake', time: '23:58', wind: -1.3, shells: [['peony', 'b'], ['ring', 'm'], ['peony', 'm']],
+    hint: 'White stars take any colour, and their sparks can light any colour too.', pts: flake() },
+  { name: 'Twenty Twenty-Seven', time: '23:59', wind: .7, shells: [['crackle', 'w'], ['peony', 'g'], ['peony', 'b']],
+    hint: 'Three shells for four digits. The crackle shell is wild: its sparks light every colour.', pts: digits() },
+];
+
+// ---------------------------------------------------------------- stage
+const canvas = $('stage');
+const stage = createStage({ canvas, fov: 46, background: 0x141838, fog: [70, 300], envIntensity: .05 });
+const { scene, camera, renderer, sun, hemi } = stage;
+camera.far = 900; camera.updateProjectionMatrix();
+renderer.toneMappingExposure = 1.0;
+sun.color.set(0x9db3ff); sun.intensity = .32; sun.position.set(-30, 50, 30);
+Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 40, bottom: -40, far: 160 }); sun.shadow.camera.updateProjectionMatrix();
+sun.target.position.set(0, 0, 0);
+hemi.color.set(0x3a4a90); hemi.groundColor.set(0x141a2c); hemi.intensity = .38;
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .85, .5, 1.05);
+if (stage.composer) stage.composer.insertPass(bloom, 1);
+addEventListener('resize', () => { bloom.setSize(innerWidth, innerHeight); fitCamera(); });
+
+// sky dome with stars and a soft horizon glow
+const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 40, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uT: { value: 0 }, uFlash: { value: new THREE.Color(0, 0, 0) } },
+  vertexShader: `varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader: `uniform float uT;uniform vec3 uFlash;varying vec3 vD;float h(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}
+  void main(){float y=vD.y;vec3 c=mix(vec3(.045,.04,.12),vec3(.003,.005,.022),smoothstep(-.02,.5,y));c+=vec3(.3,.12,.24)*exp(-abs(y-.01)*16.)*.3;
+  vec3 g=floor(vD*300.);float s=step(.9972,h(g))*smoothstep(.04,.3,y)*(.55+.45*sin(uT*2.+h(g+1.)*40.));c+=vec3(s)*1.4;c+=uFlash*smoothstep(-.1,.6,y)*.12;gl_FragColor=vec4(c,1.);}` }));
+scene.add(sky);
+scene.background = new THREE.Color(0x141838);
+
+// ---------------------------------------------------------------- frost: snow settles on every upward face
+const uFrost = { value: .85 };
+const frostCache = new Map();
+function frost(root) {
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    const out = mats.map(m => {
+      if (frostCache.has(m)) return frostCache.get(m);
+      const f = m.clone();
+      f.onBeforeCompile = sh => {
+        sh.uniforms.uFrost = uFrost;
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vFN;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvFN=normalize((vec4(transformedNormal,0.)*viewMatrix).xyz);');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uFrost;varying vec3 vFN;')
+          .replace('#include <color_fragment>', '#include <color_fragment>\nfloat sn=smoothstep(.45,.8,vFN.y)*uFrost;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.9,1.),sn);');
+      };
+      f.customProgramCacheKey = () => 'frost';
+      frostCache.set(m, f);
+      return f;
+    });
+    o.material = Array.isArray(o.material) ? out : out[0];
+  });
+  return root;
+}
+function fit(obj, height) {
+  obj.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(obj), s = height / Math.max(.001, b.max.y - b.min.y);
+  obj.scale.multiplyScalar(s);
+  return obj;
+}
+function place(path, x, z, h, ry = 0, opts = {}) {
+  const g = loaded(path); if (!g) return null;
+  const { object, mixer, actions } = cloneLoaded(g);
+  fit(object, h); object.position.set(x, opts.y || 0, z); object.rotation.y = ry;
+  if (opts.frost !== false) frost(object);
+  scene.add(object);
+  return { object, mixer, actions };
+}
+
+// ---------------------------------------------------------------- assets
+const HOUSES = 'abcdefghijklmnopqrstu'.split('').map(c => kenney(`city-kit-suburban/building-type-${c}`));
+const PINES = ['tree_pineDefaultA', 'tree_pineDefaultB', 'tree_pineRoundA', 'tree_pineRoundC', 'tree_pineTallA', 'tree_pineTallB', 'tree_pineSmallA'].map(n => kenney(`nature-kit/${n}`));
+const PEOPLE = ['female-a', 'female-b', 'female-c', 'female-d', 'female-e', 'female-f', 'male-a', 'male-b', 'male-c', 'male-d', 'male-e', 'male-f'].map(n => kenney(`mini-characters/character-${n}`));
+const LANTERN = kenney('fantasy-town-kit/lantern'), BANNER_R = kenney('fantasy-town-kit/banner-red'), BANNER_G = kenney('fantasy-town-kit/banner-green');
+const FOUNTAIN = kenney('fantasy-town-kit/fountain-round-detail'), TUG = kenney('watercraft-kit/boat-tug-a'), TOWER = kenney('city-kit-commercial/building-skyscraper-a');
+const ALL = [...HOUSES, ...PINES, ...PEOPLE, LANTERN, BANNER_R, BANNER_G, FOUNTAIN, TUG, TOWER];
+
+const texLoader = new THREE.TextureLoader();
+const tex = n => { const t = texLoader.load(`assets/kenney/particles/${n}.png`); t.colorSpace = THREE.SRGBColorSpace; return t; };
+const TX = { light: tex('light_01'), circle: tex('circle_05'), star: tex('star_06'), spark: tex('spark_05') };
+
+// ---------------------------------------------------------------- world
+const crowd = [], banners = [], flashLights = [];
+let lakeMat;
+function buildWorld() {
+  const rr = mulberry(27);
+  // snowy ground with a little texture
+  const snowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#e9eef9'; x.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 2600; i++) { const v = 210 + rr() * 45 | 0; x.fillStyle = `rgba(${v},${v + 4},255,.5)`; x.fillRect(rr() * 256, rr() * 256, 1 + rr() * 2, 1 + rr() * 2); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(30, 30); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(300, 150), new THREE.MeshStandardMaterial({ map: snowTex, roughness: .92, color: 0xc9d3ea }));
+  ground.rotation.x = -Math.PI / 2; ground.position.z = 45; ground.receiveShadow = true; scene.add(ground);
+  const shore = new THREE.Mesh(new THREE.PlaneGeometry(600, 300), ground.material); shore.rotation.x = -Math.PI / 2; shore.position.set(0, -.05, -260); scene.add(shore);
+  // dark glassy lake that catches every burst
+  lakeMat = new THREE.MeshStandardMaterial({ color: 0x0a1330, metalness: .9, roughness: .14 });
+  const lake = new THREE.Mesh(new THREE.PlaneGeometry(600, 120), lakeMat); lake.rotation.x = -Math.PI / 2; lake.position.set(0, -.2, -90); scene.add(lake);
+  const edge = new THREE.Mesh(new THREE.BoxGeometry(600, .6, 2), new THREE.MeshStandardMaterial({ color: 0xdfe6f5, roughness: .9 })); edge.position.set(0, -.1, -30); scene.add(edge);
+  // far hills
+  const hillMat = new THREE.MeshStandardMaterial({ color: 0x232a52, roughness: 1, flatShading: true });
+  for (let i = 0; i < 16; i++) { const h = rnd(30, 75), m = new THREE.Mesh(new THREE.ConeGeometry(rnd(40, 80), h, 7), hillMat); m.position.set(-240 + i * 32 + rnd(-10, 10), h / 2 - 4, -200 - rnd(0, 60)); frost(m); scene.add(m); }
+  // barge with mortar racks
+  const tug = place(TUG, 0, PZ + 2, 6.2, Math.PI / 2); if (tug) tug.object.position.y = -.4;
+  for (let i = -2; i <= 2; i++) { const t = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, 1.6, 10), new THREE.MeshStandardMaterial({ color: 0x2b2d42, roughness: .5, metalness: .5 })); t.position.set(i * .9 + 4, 2.4, PZ + 2); t.rotation.z = i * .08; scene.add(t); }
+  // houses on both sides of the square, trees in between
+  const spots = [];
+  for (const side of [-1, 1]) for (let row = 0; row < 2; row++) for (let i = 0; i < 5; i++) {
+    const x = side * (15 + i * 9 + rnd(-1.2, 1.2) + row * 4), z = -26 + row * 8 + rnd(-1, 1);
+    const hs = place(HOUSES[(rr() * HOUSES.length) | 0], x, z, rnd(6, 8.5), side < 0 ? rnd(.2, .7) : -rnd(.2, .7)); if (hs) spots.push([x, z]);
+  }
+  for (let i = 0; i < 80; i++) { const x = rnd(-90, 90), z = rnd(-29, 20); if (Math.abs(x) < 11 || (z > -14 && Math.abs(x) < 26)) continue; if (spots.some(([sx, sz]) => Math.hypot(sx - x, sz - z) < 6)) continue; place(PINES[(rr() * PINES.length) | 0], x, z, rnd(6, 13), rnd(0, TAU)); }
+  for (let i = 0; i < 60; i++) place(PINES[(rr() * PINES.length) | 0], rnd(-220, 220), rnd(-170, -150), rnd(9, 16), rnd(0, TAU));
+  // clock tower and fountain
+  const tw = place(TOWER, -21, -28, 15, .35); if (tw) clockFaceOn(tw.object);
+  place(FOUNTAIN, 0, -14, 1.1, 0);
+  // lanterns with warm light, garlands between them, banners
+  const lanternPos = [[-6, -21], [6, -21], [-6, -8], [6, -8], [-9, -14.5], [9, -14.5]];
+  lanternPos.forEach(([x, z], i) => { place(LANTERN, x, z, 3.4, 0); if (i < 4) { const pl = new THREE.PointLight(0xffb066, 18, 22, 2); pl.position.set(x, 3.2, z); scene.add(pl); } });
+  garland([-6, 3.3, -21], [6, 3.3, -21]); garland([-6, 3.3, -8], [6, 3.3, -8]); garland([-6, 3.3, -21], [-6, 3.3, -8]); garland([6, 3.3, -21], [6, 3.3, -8]);
+  for (const [x, z, p] of [[-10.5, -24, BANNER_R], [10.5, -24, BANNER_G], [-10.5, -6, BANNER_G], [10.5, -6, BANNER_R]]) { const b = place(p, x, z, 4, 0, { frost: false }); if (b) banners.push(b.object); }
+  // the crowd watching the lake
+  for (let i = 0; i < 18; i++) {
+    const x = rnd(-5.2, 5.2), z = rnd(-19, -9.5); const p = place(PEOPLE[i % PEOPLE.length], x, z, 1.75, Math.PI + rnd(-.4, .4), { frost: false }); if (!p) continue;
+    const idle = p.actions.idle; if (idle) { idle.play(); idle.time = Math.random() * 2; }
+    crowd.push(p);
+  }
+  // fireworks light the town: a small pool of flash lights
+  for (let i = 0; i < 4; i++) { const l = new THREE.PointLight(0xffffff, 0, 140, 1.6); l.position.set(0, 20, PZ); scene.add(l); flashLights.push({ l, t: 9 }); }
+}
+function garland(a, b) {
+  const n = 18, A = new V3(...a), B = new V3(...b);
+  const geo = new THREE.SphereGeometry(.13, 8, 6), cols = [0xffc24a, 0xff4f7a, 0x4dffb0, 0x5cc2ff];
+  const im = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), n);
+  const m = new THREE.Matrix4(), c = new THREE.Color();
+  for (let i = 0; i < n; i++) { const t = (i + .5) / n, p = A.clone().lerp(B, t); p.y -= Math.sin(t * Math.PI) * 1.1; m.makeTranslation(p.x, p.y, p.z); im.setMatrixAt(i, m); c.setHex(cols[i % 4]).multiplyScalar(2.2); im.setColorAt(i, c); }
+  im.instanceColor.needsUpdate = true; scene.add(im);
+  const wire = new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 21 }, (_, i) => { const t = i / 20, p = A.clone().lerp(B, t); p.y -= Math.sin(t * Math.PI) * 1.1; return p; })), new THREE.LineBasicMaterial({ color: 0x1b1f30 }));
+  scene.add(wire);
+}
+// clock face canvas on the tower
+const clockCanvas = document.createElement('canvas'); clockCanvas.width = clockCanvas.height = 256;
+const clockTex = new THREE.CanvasTexture(clockCanvas); clockTex.colorSpace = THREE.SRGBColorSpace;
+function drawClock(h, m, s = 0) {
+  const x = clockCanvas.getContext('2d'); x.clearRect(0, 0, 256, 256);
+  x.fillStyle = '#fff3d6'; x.beginPath(); x.arc(128, 128, 120, 0, TAU); x.fill(); x.lineWidth = 10; x.strokeStyle = '#2b2d42'; x.stroke();
+  for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; x.lineWidth = i % 3 ? 4 : 9; x.beginPath(); x.moveTo(128 + Math.sin(a) * 96, 128 - Math.cos(a) * 96); x.lineTo(128 + Math.sin(a) * 110, 128 - Math.cos(a) * 110); x.stroke(); }
+  const hand = (a, len, w, col) => { x.strokeStyle = col; x.lineWidth = w; x.lineCap = 'round'; x.beginPath(); x.moveTo(128, 128); x.lineTo(128 + Math.sin(a) * len, 128 - Math.cos(a) * len); x.stroke(); };
+  hand(((h % 12) + m / 60) / 12 * TAU, 58, 11, '#2b2d42'); hand((m + s / 60) / 60 * TAU, 88, 7, '#2b2d42'); hand(s / 60 * TAU, 92, 3, '#ff4f7a');
+  x.fillStyle = '#2b2d42'; x.beginPath(); x.arc(128, 128, 9, 0, TAU); x.fill(); clockTex.needsUpdate = true;
+}
+function clockFaceOn(obj) {
+  const b = new THREE.Box3().setFromObject(obj), size = b.getSize(new V3()), c = b.getCenter(new V3());
+  const mat = new THREE.MeshBasicMaterial({ map: clockTex, toneMapped: false, color: new THREE.Color(.95, .92, .82) });
+  const face = new THREE.Mesh(new THREE.CircleGeometry(Math.min(size.x, size.z) * .36, 40), mat);
+  const dir = new V3(0, 0, 1).applyAxisAngle(new V3(0, 1, 0), obj.rotation.y);
+  face.position.copy(c).setY(b.max.y - size.x * .55).addScaledVector(dir, size.z / 2 + .06); face.lookAt(face.position.clone().add(dir)); scene.add(face);
+  const glow = new THREE.PointLight(0xffe6b0, 3, 8, 2); glow.position.copy(face.position).addScaledVector(dir, 1.5); scene.add(glow);
+}
+function mulberry(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// falling snow
+const snowN = 1400, snowGeo = new THREE.BufferGeometry(), snowPos = new Float32Array(snowN * 3);
+for (let i = 0; i < snowN; i++) snowPos.set([rnd(-60, 60), rnd(0, 45), rnd(-30, 40)], i * 3);
+snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ map: TX.circle, size: .22, transparent: true, depthWrite: false, opacity: .85, color: 0xdfe8ff }));
+snow.frustumCulled = false; scene.add(snow);
+
+// moon
+const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.light, color: new THREE.Color(1.6, 1.6, 1.9), depthWrite: false, fog: false }));
+moon.scale.setScalar(70); moon.position.set(-150, 150, -380); scene.add(moon);
+
+// ---------------------------------------------------------------- fireworks particle system
+class Sparks {
+  constructor(n) {
+    this.n = n; this.free = []; for (let i = n - 1; i >= 0; i--) this.free.push(i);
+    this.pos = new Float32Array(n * 3); this.col = new Float32Array(n * 3); this.size = new Float32Array(n); this.alpha = new Float32Array(n);
+    this.kind = new Uint8Array(n); this.c = new Array(n); this.t = new Float32Array(n); this.life = new Float32Array(n);
+    this.o = new Float32Array(n * 3); this.d = new Float32Array(n * 3); this.R = new Float32Array(n); this.k = new Float32Array(n); this.g = new Float32Array(n); this.wind = new Float32Array(n); this.s0 = new Float32Array(n); this.flick = new Uint8Array(n);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage));
+    geo.setAttribute('aCol', new THREE.BufferAttribute(this.col, 3).setUsage(THREE.DynamicDrawUsage));
+    geo.setAttribute('aSize', new THREE.BufferAttribute(this.size, 1).setUsage(THREE.DynamicDrawUsage));
+    geo.setAttribute('aAlpha', new THREE.BufferAttribute(this.alpha, 1).setUsage(THREE.DynamicDrawUsage));
+    this.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { map: { value: TX.circle }, uScale: { value: 600 } },
+      vertexShader: `attribute vec3 aCol;attribute float aSize;attribute float aAlpha;uniform float uScale;varying vec3 vC;varying float vA;
+        void main(){vC=aCol;vA=aAlpha;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=aSize*uScale/max(.5,-mv.z);gl_Position=projectionMatrix*mv;}`,
+      fragmentShader: `uniform sampler2D map;varying vec3 vC;varying float vA;void main(){if(vA<=0.)discard;vec4 t=texture2D(map,gl_PointCoord);gl_FragColor=vec4(vC*1.7,t.a*vA);}` });
+    this.points = new THREE.Points(geo, this.mat); this.points.frustumCulled = false; scene.add(this.points);
+    this.geo = geo;
+  }
+  take() { return this.free.length ? this.free.pop() : -1; }
+  clear() { for (let i = 0; i < this.n; i++) if (this.kind[i]) this.release(i); }
+  release(i) { this.kind[i] = 0; this.alpha[i] = 0; this.free.push(i); }
+  burst(x, y, type, ck, opts = {}) {
+    const S = SHELLS[type] || type, col = new THREE.Color(COLORS[ck]);
+    const n = opts.n || S.n;
+    for (let j = 0; j < n; j++) {
+      const i = this.take(); if (i < 0) return;
+      let dx, dy, dz;
+      if (type === 'ring' || opts.ring) { const a = j / n * TAU + Math.random() * .04; dx = Math.cos(a); dy = Math.sin(a); dz = rnd(-.08, .08); }
+      else { do { dx = rnd(-1, 1); dy = rnd(-1, 1); dz = rnd(-1, 1); } while (dx * dx + dy * dy + dz * dz > 1 || dx * dx + dy * dy + dz * dz < .05); const l = Math.hypot(dx, dy, dz); dx /= l; dy /= l; dz /= l; if (type !== 'crackle') { const r = .82 + Math.random() * .18; dx *= r; dy *= r; } }
+      this.kind[i] = opts.trail === false ? 3 : 1; this.c[i] = ck; this.t[i] = 0; this.life[i] = S.life * rnd(.85, 1.1);
+      this.o.set([x, y, PZ], i * 3); this.d.set([dx, dy, dz], i * 3); this.R[i] = S.R * (opts.scale || 1); this.k[i] = S.k; this.g[i] = S.g; this.wind[i] = opts.wind || 0;
+      this.s0[i] = .5 * (S.size || 1) * (opts.size || 1) * rnd(.8, 1.2); this.flick[i] = type === 'crackle' || Math.random() < .15 ? 1 : 0;
+      const c = Math.random() < .12 ? new THREE.Color(1, 1, 1) : col; this.col.set([c.r, c.g, c.b], i * 3);
+    }
+  }
+  dot(x, y, z, ck, size, life) { const i = this.take(); if (i < 0) return; const c = new THREE.Color(COLORS[ck] ?? ck); this.kind[i] = 2; this.t[i] = 0; this.life[i] = life; this.pos.set([x, y, z], i * 3); this.col.set([c.r, c.g, c.b], i * 3); this.s0[i] = size; this.size[i] = size; this.alpha[i] = 1; }
+  update(dt, onTouch) {
+    let active = 0;
+    for (let i = 0; i < this.n; i++) {
+      const kd = this.kind[i]; if (!kd) continue;
+      this.t[i] += dt; const t = this.t[i], L = this.life[i], q = t / L;
+      if (q >= 1) { this.release(i); continue; }
+      if (kd === 2) { this.alpha[i] = (1 - q) * .8; this.size[i] = this.s0[i] * (1 - q * .5); continue; }
+      active++;
+      const e = 1 - Math.exp(-this.k[i] * t), j = i * 3;
+      const x = this.o[j] + this.d[j] * this.R[i] * e + this.wind[i] * t * t * .2;
+      const y = this.o[j + 1] + this.d[j + 1] * this.R[i] * e - .5 * this.g[i] * t * t;
+      const z = this.o[j + 2] + this.d[j + 2] * this.R[i] * e;
+      this.pos[j] = x; this.pos[j + 1] = y; this.pos[j + 2] = z;
+      const fade = q < .7 ? 1 : 1 - (q - .7) / .3;
+      this.alpha[i] = this.flick[i] && q > .4 ? (Math.random() < .5 ? fade : fade * .15) : fade;
+      this.size[i] = this.s0[i] * (1.15 - q * .6);
+      if (kd === 1 && q < .8 && Math.random() < .28) this.dot(x, y, z, new THREE.Color(this.col[j], this.col[j + 1], this.col[j + 2]).getHex(), this.s0[i] * .55, .45);
+      if (q < .86 && onTouch) onTouch(x, y, this.c[i]);
+    }
+    for (const a of ['position', 'aCol', 'aSize', 'aAlpha']) this.geo.attributes[a].needsUpdate = true;
+    return active;
+  }
+}
+let sparks;
+
+// ---------------------------------------------------------------- sound
+const sfx = new Sfx();
+const PENT = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093];
+const snd = {
+  launch() { sfx.noise(.6, { freq: 700, q: .6, vol: .22 }); sfx.tone(420, .7, { type: 'sine', vol: .045, slide: 1300 }); },
+  boom(big = 1) { sfx.tone(95, .6, { vol: .5 * big, slide: -55 }); sfx.noise(1.1, { type: 'lowpass', freq: 420, q: .5, vol: .55 * big }); for (let i = 0; i < 10; i++) sfx.noise(.04, { type: 'highpass', freq: 4500, vol: .1, delay: .3 + Math.random() * 1.3 }); },
+  ping(n) { const f = PENT[Math.min(n, PENT.length - 1)]; sfx.tone(f, .55, { type: 'triangle', vol: .09 }); sfx.tone(f * 2, .3, { type: 'sine', vol: .03, delay: .02 }); },
+  ooh(big) { sfx.noise(big ? 1.8 : 1.1, { freq: 520, q: 2.5, vol: big ? .3 : .18 }); sfx.noise(big ? 1.6 : 1, { freq: 900, q: 3, vol: big ? .14 : .08, delay: .05 }); },
+  clear() { [784, 988, 1175, 1568].forEach((f, i) => sfx.tone(f, .6, { type: 'triangle', vol: .1, delay: i * .11 })); },
+  fail() { sfx.tone(330, .5, { type: 'triangle', vol: .1 }); sfx.tone(262, .7, { type: 'triangle', vol: .1, delay: .2 }); },
+  tick() { sfx.tone(1400, .06, { type: 'square', vol: .04 }); },
+  bong(d = 0) { sfx.tone(196, 2.6, { vol: .32, delay: d }); sfx.tone(392, 1.8, { vol: .1, delay: d }); sfx.tone(588, 1.1, { vol: .05, delay: d }); },
+  click() { sfx.tone(900, .05, { vol: .06 }); },
+};
+// Auld Lang Syne (traditional, public domain) on a music box
+const AULD = [[60, 1], [65, 1.5], [65, .5], [65, 1], [69, 1], [67, 1.5], [65, .5], [67, 1], [69, 1], [65, 1.5], [65, .5], [69, 1], [72, 1], [74, 3], [74, 1], [72, 1.5], [69, .5], [69, 1], [65, 1], [67, 1.5], [65, .5], [67, 1], [69, 1], [65, 1.5], [62, .5], [62, 1], [60, 1], [65, 4]];
+let musicUntil = 0;
+function musicBox(beat = .42) { if (!sfx.ctx || sfx.muted) return; let t = 0; for (const [m, d] of AULD) { const f = 440 * Math.pow(2, (m + 12 - 69) / 12); sfx.tone(f, 1.4, { type: 'triangle', vol: .05, delay: t }); sfx.tone(f * 2, .5, { type: 'sine', vol: .015, delay: t }); t += d * beat; } musicUntil = performance.now() + t * 1000 + 2500; }
+
+// ---------------------------------------------------------------- game state
+const S = { mode: 'title', lvl: 0, sockets: [], edges: [], inv: [], sel: 0, shell: null, aim: null, chains: [], lit: 0, chainN: 0, shellLit: 0, endT: 0, stars: store.get('mf-stars', [0, 0, 0, 0, 0]), runStars: [], countT: 0, finaleT: 0, autoT: 0 };
+const socketGroup = new THREE.Group(); scene.add(socketGroup);
+const edgeMat = c => new THREE.LineBasicMaterial({ color: new THREE.Color(COLORS[c]).multiplyScalar(1.4), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+
+function loadLevel(i) {
+  S.lvl = i; const L = LEVELS[i];
+  socketGroup.clear(); S.sockets = []; sparks.clear(); S.edges = []; S.chains = []; S.lit = 0; S.shell = null; S.aim = null;
+  for (const [x, y, c] of L.pts) {
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.light, color: new THREE.Color(COLORS[c]), transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    halo.scale.setScalar(2.6); halo.position.set(x, y, PZ);
+    const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.star, color: new THREE.Color(COLORS[c]), transparent: true, opacity: .9, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    core.scale.setScalar(1); core.position.set(x, y, PZ + .05);
+    socketGroup.add(halo, core);
+    S.sockets.push({ x, y, c, lit: false, halo, core, pop: 0, ph: Math.random() * TAU });
+  }
+  for (let a = 0; a < S.sockets.length; a++) for (let b = a + 1; b < S.sockets.length; b++) {
+    const A = S.sockets[a], B = S.sockets[b]; if (A.c !== B.c && A.c !== 'w' && B.c !== 'w') continue;
+    if (Math.hypot(A.x - B.x, A.y - B.y) > 4.6) continue;
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V3(A.x, A.y, PZ - .1), new V3(B.x, B.y, PZ - .1)]), edgeMat(A.c === 'w' ? B.c : A.c));
+    socketGroup.add(line); S.edges.push({ a: A, b: B, line });
+  }
+  S.inv = L.shells.map(([type, c]) => ({ type, c, used: false })); S.sel = 0;
+  $('lvlName').textContent = L.name; $('clockTxt').textContent = L.time;
+  const [hh, mm] = L.time.split(':').map(Number); drawClock(hh, mm);
+  const w = L.wind; $('windTxt').textContent = w === 0 ? 'Still air' : (Math.abs(w) > 1 ? 'Breezy ' : 'Light wind ') + (w > 0 ? '→' : '←');
+  $('windArrow').style.transform = `rotate(${w < 0 ? 180 : 0}deg)`; $('windPill').style.opacity = w === 0 ? .6 : 1;
+  banners.forEach(b => b.userData.wind = w);
+  renderTray(); updateProgress(); showHint(L.hint);
+}
+function shellIcon(type, c) {
+  const col = '#' + new THREE.Color(COLORS[c]).getHexString(), ink = '#2b2d42';
+  if (type === 'ring') return `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="12" fill="none" stroke="${col}" stroke-width="5" stroke-dasharray="3 3.3"/><circle cx="20" cy="20" r="3.5" fill="${ink}"/></svg>`;
+  if (type === 'willow') return `<svg viewBox="0 0 40 40">${[-1, -.5, 0, .5, 1].map(k => `<path d="M20 12 Q${20 + k * 16} ${10 - Math.abs(k) * 2} ${20 + k * 13} 34" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round"/>`).join('')}<circle cx="20" cy="12" r="3.5" fill="${ink}"/></svg>`;
+  if (type === 'crackle') return `<svg viewBox="0 0 40 40">${['#ffc24a', '#ff4f7a', '#4dffb0', '#5cc2ff'].map((cc, i) => { const a = i / 4 * TAU + .4; return `<path d="M20 20 L${20 + Math.cos(a) * 15} ${20 + Math.sin(a) * 15}" stroke="${cc}" stroke-width="4" stroke-linecap="round"/><circle cx="${20 + Math.cos(a + .8) * 11}" cy="${20 + Math.sin(a + .8) * 11}" r="2.6" fill="${cc}"/>`; }).join('')}<circle cx="20" cy="20" r="4" fill="${ink}"/></svg>`;
+  return `<svg viewBox="0 0 40 40">${Array.from({ length: 10 }, (_, i) => { const a = i / 10 * TAU; return `<path d="M${20 + Math.cos(a) * 6} ${20 + Math.sin(a) * 6} L${20 + Math.cos(a) * 15} ${20 + Math.sin(a) * 15}" stroke="${col}" stroke-width="3.4" stroke-linecap="round"/>`; }).join('')}<circle cx="20" cy="20" r="4" fill="${ink}"/></svg>`;
+}
+function renderTray() {
+  const tray = $('tray'); tray.innerHTML = '';
+  S.inv.forEach((s, i) => {
+    const b = document.createElement('button'); b.className = 'shell' + (s.used ? ' used' : '') + (i === S.sel && !s.used ? ' sel' : '');
+    b.style.setProperty('--glow', '#' + new THREE.Color(COLORS[s.c]).getHexString());
+    b.innerHTML = shellIcon(s.type, s.c) + `<span class="k">${SHELLS[s.type].name}</span>`;
+    b.setAttribute('aria-label', `${SHELLS[s.type].name} shell, ${CNAME[s.c]}${s.used ? ', used' : ''}`);
+    b.onclick = e => { e.stopPropagation(); if (s.used || S.shell) return; S.sel = i; snd.click(); renderTray(); };
+    tray.appendChild(b);
+  });
+}
+function nextUnused() { const i = S.inv.findIndex(s => !s.used); return i; }
+function updateProgress() { const n = S.sockets.length; $('litTxt').textContent = `${S.lit} / ${n}`; $('litBar').style.width = (S.lit / n * 100) + '%'; }
+let hintT = 0; function showHint(t, d = 7) { const h = $('hint'); h.textContent = t; h.style.opacity = 1; hintT = d; }
+
+// lighting a star: it glows, rings, and sparks its neighbours a beat later
+function lightSocket(s, depth) {
+  if (s.lit) return; s.lit = true; s.pop = 1; S.lit++; S.shellLit++;
+  s.halo.material.opacity = 1; s.halo.material.color.multiplyScalar(1.6); s.core.material.opacity = 1; s.core.material.color.setRGB(1.6, 1.6, 1.6);
+  snd.ping(S.chainN++);
+  S.chains.push({ at: clockT + .13, s, depth });
+  for (const e of S.edges) if (e.a.lit && e.b.lit) e.line.material.opacity = .55;
+  updateProgress();
+}
+function touch(x, y, ck) {
+  for (const s of S.sockets) {
+    if (s.lit) continue;
+    if (ck !== 'w' && s.c !== 'w' && s.c !== ck) continue;
+    const dx = s.x - x, dy = s.y - y; if (dx * dx + dy * dy < 1.45) lightSocket(s, 0);
+  }
+}
+
+// ---------------------------------------------------------------- aiming & launching
+const ray = new THREE.Raycaster(), plane = new THREE.Plane(new V3(0, 0, 1), -PZ), ndc = new THREE.Vector2();
+function toPlane(e) { const r = canvas.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera); const p = new V3(); return ray.ray.intersectPlane(plane, p) ? p : null; }
+const previewGeo = new THREE.BufferGeometry(); previewGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(48 * 3), 3));
+const preview = new THREE.Points(previewGeo, new THREE.PointsMaterial({ map: TX.circle, size: .55, transparent: true, depthWrite: false, color: 0xffffff, opacity: .8 }));
+preview.visible = false; preview.frustumCulled = false; scene.add(preview);
+const reach = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 64 }, (_, i) => new V3(Math.cos(i / 64 * TAU), Math.sin(i / 64 * TAU), 0))), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .55, depthWrite: false }));
+reach.visible = false; scene.add(reach);
+const reachDot = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.star, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); reachDot.scale.setScalar(2); reachDot.visible = false; scene.add(reachDot);
+function aimVelocity() { if (!S.aim) return null; const d = S.aim.start.clone().sub(S.aim.cur); const v = new V3(d.x * 1.35, d.y * 1.35, 0); if (v.length() > 31) v.setLength(31); return v; }
+function simulate(v, wind) { // returns arc points and apex
+  const pts = []; const p = LAUNCH.clone(), vel = v.clone(); let apex = p.clone();
+  for (let i = 0; i < 400; i++) { const dt = 1 / 60; vel.y += G * dt; vel.x += wind * dt; p.addScaledVector(vel, dt); if (i % 4 === 0 && pts.length < 48) pts.push(p.clone()); if (vel.y <= 0) { apex = p.clone(); break; } }
+  return { pts, apex };
+}
+function updatePreview() {
+  const v = aimVelocity(); const ok = v && v.y > 6;
+  preview.visible = reach.visible = reachDot.visible = !!ok; if (!ok) return;
+  const sh = S.inv[S.sel]; const { pts, apex } = simulate(v, LEVELS[S.lvl].wind);
+  const arr = previewGeo.attributes.position.array; arr.fill(0); pts.forEach((p, i) => arr.set([p.x, p.y, p.z], i * 3)); for (let i = pts.length; i < 48; i++) arr.set([apex.x, apex.y, apex.z], i * 3);
+  previewGeo.attributes.position.needsUpdate = true; previewGeo.setDrawRange(0, pts.length);
+  const R = SHELLS[sh.type].R; reach.position.copy(apex); reach.scale.setScalar(R + .6); reach.material.color.set(COLORS[sh.c]);
+  reachDot.position.copy(apex); reachDot.material.color.set(COLORS[sh.c]);
+}
+function launch(v) {
+  const sh = S.inv[S.sel]; sh.used = true; S.shellLit = 0; S.chainN = 0;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.light, color: new THREE.Color(COLORS[sh.c]).multiplyScalar(2), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  sprite.scale.setScalar(1.6); sprite.position.copy(LAUNCH); scene.add(sprite);
+  S.shell = { p: LAUNCH.clone(), v: v.clone(), type: sh.type, c: sh.c, sprite, t: 0 };
+  snd.launch(); renderTray(); $('hint').style.opacity = 0;
+  for (let i = 0; i < 10; i++) sparks.dot(LAUNCH.x + rnd(-1, 1), LAUNCH.y + rnd(0, 1), LAUNCH.z + rnd(-1, 1), 0xffd7a0, rnd(.6, 1.4), rnd(.3, .7));
+}
+function detonate() {
+  const s = S.shell; if (!s) return; S.shell = null; scene.remove(s.sprite); s.sprite.material.dispose();
+  sparks.burst(s.p.x, s.p.y, s.type, s.c, { wind: LEVELS[S.lvl]?.wind || 0 });
+  if (s.type === 'crackle') sparks.burst(s.p.x, s.p.y, 'peony', 'w', { n: 40, scale: .55, size: .6 });
+  flash(s.p, s.c, 1); snd.boom(); S.watch = clockT + 3.2;
+  const next = nextUnused(); if (next >= 0) S.sel = next; renderTray();
+}
+function flash(p, c, k) { const f = flashLights.reduce((a, b) => (b.t > a.t ? b : a)); f.l.position.set(p.x, p.y, p.z + 10); f.l.color.set(COLORS[c]); f.k = k; f.t = 0; sky.material.uniforms.uFlash.value.set(COLORS[c]); }
+canvas.addEventListener('pointerdown', e => {
+  sfx.unlock();
+  if (S.mode === 'finale') { const p = toPlane(e); if (p) { const ck = 'grmb'[Math.random() * 4 | 0]; const t = ['peony', 'ring', 'willow', 'crackle'][Math.random() * 4 | 0]; sparks.burst(p.x, Math.max(10, p.y), t, t === 'crackle' ? 'w' : ck); flash(p, ck, .8); snd.boom(.7); } return; }
+  if (S.mode !== 'play') return;
+  if (S.shell) { detonate(); return; }
+  if (nextUnused() < 0) return;
+  if (S.inv[S.sel].used) S.sel = nextUnused();
+  const p = toPlane(e); if (!p) return; S.aim = { start: p, cur: p.clone(), id: e.pointerId }; canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', e => { if (!S.aim || e.pointerId !== S.aim.id) return; const p = toPlane(e); if (p) { S.aim.cur.copy(p); updatePreview(); } });
+const endAim = e => { if (!S.aim || e.pointerId !== S.aim.id) return; const v = aimVelocity(); S.aim = null; preview.visible = reach.visible = reachDot.visible = false; if (v && v.y > 6 && S.mode === 'play') launch(v); };
+canvas.addEventListener('pointerup', endAim); canvas.addEventListener('pointercancel', e => { S.aim = null; preview.visible = reach.visible = reachDot.visible = false; });
+addEventListener('keydown', e => {
+  if (e.code === 'Space') { e.preventDefault(); if (S.shell) detonate(); }
+  if (e.code === 'KeyM') toggleSound();
+  if (e.code === 'KeyR' && S.mode === 'play') restart();
+  const n = +e.key; if (n >= 1 && n <= S.inv.length && S.mode === 'play' && !S.shell && !S.inv[n - 1].used) { S.sel = n - 1; renderTray(); }
+});
+function toggleSound() { sfx.unlock(); sfx.muted = !sfx.muted; $('soundIc').style.opacity = sfx.muted ? .35 : 1; $('soundBtn').setAttribute('aria-label', sfx.muted ? 'Sound off' : 'Sound on'); }
+$('soundBtn').onclick = toggleSound; $('retryBtn').onclick = () => { if (S.mode === 'play') restart(); };
+function restart() { if (S.shell) { scene.remove(S.shell.sprite); S.shell = null; } loadLevel(S.lvl); S.mode = 'play'; }
+
+// ---------------------------------------------------------------- flow
+const STAR = on => `<svg viewBox="0 0 24 24" class="${on ? 'on' : ''}"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="${on ? '#ffc24a' : '#e3e6f2'}" stroke="${on ? '#e39a00' : '#c9cde0'}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+function panel(html) { $('panelIn').innerHTML = html; $('panel').hidden = false; }
+function hidePanel() { $('panel').hidden = true; }
+function evaluate() {
+  const n = S.sockets.length, all = S.lit === n, left = S.inv.filter(s => !s.used).length;
+  if (all || (left === 0 && S.lit / n >= .8)) {
+    const stars = all ? (left > 0 ? 3 : 2) : 1; S.mode = 'clear'; S.runStars[S.lvl] = stars; S.stars[S.lvl] = Math.max(S.stars[S.lvl] || 0, stars); store.set('mf-stars', S.stars);
+    snd.clear(); crowdCheer(true);
+    const last = S.lvl === LEVELS.length - 1;
+    const lines = ['The crowd is still talking about it.', 'Not a single star left dark.', 'Lovely. The ducks are impressed.'];
+    setTimeout(() => panel(`<h2>${all ? (left ? 'Brilliant!' : 'All lit!') : 'Good enough!'}</h2><div class="stars">${STAR(stars >= 1)}${STAR(stars >= 2)}${STAR(stars >= 3)}</div><p class="why">${all ? (left ? `${left} shell${left > 1 ? 's' : ''} to spare. ` : '') + lines[S.lvl % 3] : `${S.lit} of ${n} stars lit. Light them all for more stars.`}</p><button class="tb-cta" id="nextBtn">${last ? 'Count down to midnight' : 'Next minute'}</button>`), 900);
+    setTimeout(() => { const b = $('nextBtn'); if (b) b.onclick = () => { hidePanel(); snd.click(); if (last) startCountdown(); else { loadLevel(S.lvl + 1); S.mode = 'play'; } }; }, 950);
+  } else if (left === 0) {
+    S.mode = 'fail'; snd.fail();
+    panel(`<h2>So close</h2><p class="why">${S.lit} of ${n} stars lit, and the minute is slipping away. Look for the chain that lights the rest.</p><button class="tb-cta" id="againBtn">Try this minute again</button>`);
+    $('againBtn').onclick = () => { hidePanel(); restart(); };
+  }
+}
+function crowdCheer(big) {
+  crowd.forEach((p, i) => {
+    if (!big && Math.random() < .5) return;
+    const a = (Math.random() < .5 ? p.actions.jump : p.actions['emote-yes']) || p.actions.jump; if (!a) return;
+    setTimeout(() => { p.actions.idle?.fadeOut(.15); a.reset().setLoop(THREE.LoopOnce, 1).fadeIn(.1).play(); a.clampWhenFinished = false; setTimeout(() => { a.fadeOut(.2); p.actions.idle?.reset().fadeIn(.2).play(); }, 1100); }, i * 40 + Math.random() * 200);
+  });
+}
+function startCountdown() { S.mode = 'countdown'; S.countT = 0; $('tray').hidden = true; socketGroup.visible = true; $('hint').style.opacity = 0; showBig('10'); }
+function showBig(t, hny) { const b = $('bigCount'); b.hidden = false; b.className = 'big-count' + (hny ? ' hny' : ''); b.innerHTML = t; }
+function startFinale() {
+  S.mode = 'finale'; S.finaleT = 0; S.autoT = 0; showBig('Happy New Year<span>2027</span>', true);
+  for (let i = 0; i < 12; i++) snd.bong(i * 1.15); setTimeout(() => musicBox(.4), 4000);
+  drawClock(0, 0); $('clockTxt').textContent = '00:00'; $('lvlName').textContent = 'Midnight';
+  crowdCheer(true); setInterval(() => { if (S.mode === 'finale' || S.mode === 'end') crowdCheer(false); }, 2600);
+  setTimeout(() => {
+    S.mode = 'end'; const total = S.runStars.reduce((a, b) => a + (b || 0), 0);
+    $('bigCount').hidden = true;
+    panel(`<h2>Happy 2027!</h2><div class="stars">${STAR(total >= 5)}${STAR(total >= 10)}${STAR(total >= 14)}</div><p class="why">You lit the sky with ${total} of 15 stars. The square keeps celebrating. Tap the sky to keep the show going.</p><button class="tb-cta" id="replayBtn">Play again</button>`);
+    $('replayBtn').onclick = () => { hidePanel(); S.runStars = []; loadLevel(0); S.mode = 'play'; $('tray').hidden = false; };
+  }, 16000);
+}
+
+// ---------------------------------------------------------------- camera fit (keeps the whole sky canvas on any screen)
+function fitCamera() {
+  const aspect = innerWidth / innerHeight;
+  const vf = THREE.MathUtils.degToRad(aspect < 1 ? 62 : 46);
+  const halfW = aspect < 1 ? 27 : 29, halfH = 19;
+  const d = Math.max(halfH / Math.tan(vf / 2), halfW / (Math.tan(vf / 2) * aspect));
+  camera.fov = THREE.MathUtils.radToDeg(vf); const up = aspect < 1 ? 5 : 0; camera.position.set(0, 9.5 + up, PZ + d); camera.lookAt(0, 15.5 + up, PZ); camera.updateProjectionMatrix();
+  if (sparks) sparks.mat.uniforms.uScale.value = renderer.domElement.height / (2 * Math.tan(vf / 2));
+}
+
+// ---------------------------------------------------------------- loop
+let clockT = 0, lastFrame = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05, (now - lastFrame) / 1000); lastFrame = now; clockT += dt;
+  sky.material.uniforms.uT.value = clockT;
+  sky.material.uniforms.uFlash.value.multiplyScalar(Math.pow(.004, dt));
+  // shell flight
+  if (S.shell) { const s = S.shell; s.t += dt; s.v.y += G * dt; s.v.x += (LEVELS[S.lvl]?.wind || 0) * dt; s.p.addScaledVector(s.v, dt); s.sprite.position.copy(s.p);
+    if (Math.random() < .9) sparks.dot(s.p.x + rnd(-.15, .15), s.p.y - .3, s.p.z, 0xffcf8a, rnd(.4, .8), rnd(.25, .5));
+    if (s.v.y <= 0) detonate(); }
+  // chains
+  for (let i = S.chains.length - 1; i >= 0; i--) { const c = S.chains[i]; if (clockT < c.at) continue; S.chains.splice(i, 1);
+    sparks.burst(c.s.x, c.s.y, { R: 3.5, n: 24, k: 4, g: .5, life: .9, size: .8 }, c.s.c, { ring: true, trail: false }); sparks.dot(c.s.x, c.s.y, PZ, COLORS[c.s.c], 3, .5); }
+  const active = sparks.update(dt, S.mode === 'play' || S.mode === 'clear' ? touch : null);
+  // reactions after each shell
+  if (S.watch && clockT > S.watch && !S.chains.length && active === 0 && !S.shell) {
+    S.watch = 0;
+    if (S.shellLit >= 4) { const big = S.shellLit >= 9; snd.ooh(big); popText(stage, new V3(0, 6, -14), big ? 'Aaaah!' : 'Ooh!', big ? 'gold big' : 'gold'); crowdCheer(big); }
+    if (S.mode === 'play') evaluate();
+  }
+  // star sockets breathe; lit ones pop
+  for (const s of S.sockets) { s.pop = Math.max(0, s.pop - dt * 2.5); const k = s.lit ? 3 + Math.sin(clockT * 3 + s.ph) * .3 + s.pop * 3 : 2.2 + Math.sin(clockT * 2 + s.ph) * .25; s.halo.scale.setScalar(k); s.core.scale.setScalar(s.lit ? 1.6 + s.pop : 1); s.core.material.rotation += dt * (s.lit ? .8 : .2); }
+  // flash lights decay
+  for (const f of flashLights) { f.t += dt; f.l.intensity = f.t < 3 ? 420 * (f.k || 1) * Math.exp(-f.t * 2.8) : 0; }
+  // snow, banners, crowd
+  const sp = snow.geometry.attributes.position.array; for (let i = 0; i < snowN; i++) { const j = i * 3 + 1; sp[j] -= dt * (1.1 + (i % 7) * .12); sp[j - 1] += Math.sin(clockT * .6 + i) * dt * .25 + (LEVELS[S.lvl]?.wind || 0) * dt * .4; if (sp[j] < 0) { sp[j] = 45; sp[j - 1] = rnd(-60, 60); } }
+  snow.geometry.attributes.position.needsUpdate = true;
+  banners.forEach((b, i) => { const w = b.userData.wind || 0; b.rotation.y = Math.sin(clockT * 2 + i) * .15 + w * .25; });
+  crowd.forEach(p => p.mixer?.update(dt));
+  // countdown and finale
+  if (S.mode === 'countdown') { const prev = Math.floor(S.countT); S.countT += dt; const n = 10 - Math.floor(S.countT); if (Math.floor(S.countT) !== prev) { if (n > 0) { showBig(String(n)); snd.tick(); crowdCheer(false); drawClock(23, 59, 50 + (10 - n)); } }
+    if (S.countT >= 10) startFinale(); }
+  if (S.mode === 'finale' || S.mode === 'end') { S.finaleT += dt; S.autoT -= dt; const rate = S.mode === 'finale' ? .22 : .9;
+    if (S.autoT <= 0 && !reduced) { S.autoT = rate * rnd(.5, 1.5); const ck = 'grmbw'[Math.random() * 5 | 0], t = ['peony', 'ring', 'willow', 'crackle'][Math.random() * 4 | 0], x = rnd(-26, 26), y = rnd(16, 36);
+      sparks.burst(x, y, t, t === 'crackle' ? 'w' : ck, { scale: rnd(.8, 1.4) }); flash(new V3(x, y, PZ), ck === 'w' ? 'g' : ck, .7); if (Math.random() < .5) snd.boom(.5); }
+    if (performance.now() > musicUntil && S.finaleT > 4) musicBox(.4); }
+  if (S.shotShow && clockT > S.shotNext) { S.shotNext = clockT + 2.4; S.shotShow(); }
+  if (hintT > 0) { hintT -= dt; if (hintT <= 0) $('hint').style.opacity = 0; }
+  stage.render();
+}
+
+// ---------------------------------------------------------------- boot
+$('startBtn').onclick = () => {
+  sfx.unlock(); snd.click(); $('title').hidden = true; $('hud').hidden = false; $('tray').hidden = false;
+  loadLevel(0); S.mode = 'play'; musicBox(.42);
+};
+preload(ALL, k => { $('loadBar').style.width = (k * 100) + '%'; }).catch(() => {}).then(async () => {
+  buildWorld(); sparks = new Sparks(9000); fitCamera(); drawClock(23, 54);
+  await stage.envReady;
+  $('loading').classList.add('done'); $('startBtn').disabled = false; $('startBtn').textContent = 'Light the sky';
+  // a gentle show behind the title screen
+  S.autoT = 0; const titleShow = setInterval(() => { if (S.mode !== 'title') { clearInterval(titleShow); return; } const ck = 'grmb'[Math.random() * 4 | 0]; const x = rnd(-24, 24), y = rnd(18, 34); sparks.burst(x, y, ['peony', 'ring', 'willow'][Math.random() * 3 | 0], ck); flash(new V3(x, y, PZ), ck, .6); }, reduced ? 4000 : 1400);
+  if (location.hash === '#shot') { // screenshot mode for the index thumbnail
+    $('title').hidden = true; $('hud').hidden = false; $('tray').hidden = false; loadLevel(2); S.mode = 'play';
+    S.sockets.forEach((s, i) => { if (i % 3 !== 1 && s.c === 'm') lightSocket(s, 0); });
+    S.inv[0].used = true; S.sel = 1; renderTray(); S.chains = [];
+    const show = () => { for (const [x, y, t, c] of [[-17, 30, 'peony', 'g'], [16, 31, 'ring', 'b'], [0, 33, 'willow', 'm'], [-9, 18, 'peony', 'r'], [11, 17, 'crackle', 'w']]) sparks.burst(x + rnd(-1, 1), y + rnd(-1, 1), t, c); };
+    S.shotShow = show; S.shotNext = 0;
+    launch(new V3(.3, 18, 0));
+  }
+  requestAnimationFrame(frame);
+});
+</script>
+</body>
+</html>
